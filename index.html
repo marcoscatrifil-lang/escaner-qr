@@ -68,17 +68,15 @@
       overflow: hidden;
       border: 1px solid var(--border);
       min-height: 280px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    #reader {
-      width: 100%;
-    }
-
-    /* Limpiar estilos internos por defecto de la librería */
+    #reader,
+    #reader > div,
     #reader video {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      display: block !important;
       object-fit: cover;
       border-radius: 16px;
     }
@@ -237,12 +235,10 @@
     function onScanSuccess(decodedText) {
       if (!isScanning) return;
 
-      // Vibración suave si el dispositivo lo soporta
       if (navigator.vibrate) {
         navigator.vibrate(80);
       }
 
-      // Pausar lectura para evitar múltiples disparos seguidos
       html5QrCode.pause(true);
       isScanning = false;
 
@@ -268,8 +264,11 @@
         html5QrCode = new Html5Qrcode("reader");
         const config = {
           fps: 10,
-          qrbox: { width: 240, height: 240 },
-          aspectRatio: 1.0
+          qrbox: (viewfinderWidth, viewfinderHeight) => {
+            const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+            const size = Math.max(180, Math.floor(minEdge * 0.7));
+            return { width: size, height: size };
+          }
         };
 
         await html5QrCode.start(
